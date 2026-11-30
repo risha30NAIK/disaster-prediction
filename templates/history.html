@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History - Disaster Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="simple-page">
+    <header class="top-header">
+        <div class="header-left">
+            <a href="{{ url_for('dashboard') }}" class="back-link">← Dashboard</a>
+            <strong>Prediction History</strong>
+        </div>
+        <div class="header-user-static">👤 {{ user["name"] }}</div>
+    </header>
+
+    <main class="simple-content">
+        <div class="page-heading">
+            <h1>Prediction History</h1>
+            <p>All predictions saved for {{ user["name"] }}.</p>
+        </div>
+
+        <section class="history-card">
+            {% if history %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Result</th>
+                            <th>Status</th>
+                            <th>Confidence</th>
+                            <th>Rows</th>
+                            <th>Disaster</th>
+                            <th>Safe</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in history %}
+                        <tr>
+                            <td>{{ item["created_at"] }}</td>
+                            <td>{{ item["prediction_type"] }}</td>
+                            <td>{{ item["result"] }}</td>
+                            <td>{{ item["status"] }}</td>
+                            <td>
+                                {% if item["confidence"] is not none %}
+                                    {{ "%.2f"|format(item["confidence"]) }}%
+                                {% else %}—{% endif %}
+                            </td>
+                            <td>{{ item["rows_processed"] }}</td>
+                            <td>{{ item["disaster_count"] }}</td>
+                            <td>{{ item["safe_count"] }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <div class="empty-state">No prediction history found.</div>
+            {% endif %}
+        </section>
+    </main>
+</div>
+</body>
+</html>

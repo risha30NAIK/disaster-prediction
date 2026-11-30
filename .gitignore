@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+*.db
+*.sqlite3
+instance/
+uploads/
+static/uploads/
+eval_output/
+.ipynb_checkpoints/
+.vscode/
+*.tex
+*.pdf

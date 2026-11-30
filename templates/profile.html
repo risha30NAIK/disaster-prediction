@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - Disaster Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="simple-page">
+    <header class="top-header">
+        <div class="header-left">
+            <a href="{{ url_for('dashboard') }}" class="back-link">← Dashboard</a>
+            <strong>Disaster Monitor</strong>
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-button">Logout</a>
+    </header>
+
+    <main class="simple-content">
+        <div class="page-heading">
+            <h1>User Profile</h1>
+            <p>Your account information.</p>
+        </div>
+
+        <section class="profile-card">
+            <div class="profile-avatar">👤</div>
+            <div>
+                <h2>{{ user["name"] }}</h2>
+                <p>{{ user["email"] }}</p>
+                <small>Account created: {{ user["created_at"] }}</small>
+            </div>
+        </section>
+
+        <section class="info-card">
+            <h2>Account Security</h2>
+            <p>Password is stored securely as a hash and is never displayed on the profile page.</p>
+            <a href="{{ url_for('settings') }}" class="small-btn">Open Settings</a>
+        </section>
+    </main>
+</div>
+</body>
+</html>

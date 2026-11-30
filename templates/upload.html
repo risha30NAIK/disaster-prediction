@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Dataset - Disaster Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-title">
+            <span>🌍</span>
+            <strong>Disaster Monitor</strong>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="nav-item">🏠 <span>Home</span></a>
+            <a href="{{ url_for('upload') }}" class="nav-item active">📁 <span>Upload Dataset</span></a>
+
+            <button type="button" class="nav-item settings-toggle" id="settingsToggle">
+                ⚙️ <span>Settings</span>
+                <span class="arrow" id="settingsArrow">▾</span>
+            </button>
+
+            <div id="settingsMenu" class="settings-menu">
+                <a href="{{ url_for('settings') }}">General Settings</a>
+                <a href="{{ url_for('settings') }}#display">Display Preferences</a>
+                <a href="{{ url_for('about') }}">About Us</a>
+            </div>
+        </nav>
+    </aside>
+
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <main class="main-area">
+        <header class="top-header">
+            <div class="header-left">
+                <button type="button" id="burgerBtn" class="burger-btn">☰</button>
+                <span class="header-globe">🌍</span>
+                <strong>Disaster Monitor</strong>
+            </div>
+
+            <div class="user-area">
+                <button type="button" id="userBtn" class="user-button">
+                    <span class="user-circle">👤</span>
+                    <span>{{ user["name"] }}</span>
+                    <span>▾</span>
+                </button>
+
+                <div id="userDropdown" class="user-dropdown">
+                    <div class="dropdown-user-info">
+                        <strong>{{ user["name"] }}</strong>
+                        <small>{{ user["email"] }}</small>
+                    </div>
+                    <a href="{{ url_for('profile') }}">👤 User Profile</a>
+                    <a href="{{ url_for('history_page') }}">📜 Prediction History</a>
+                    <a href="{{ url_for('settings') }}">⚙️ Settings</a>
+                    <a href="{{ url_for('logout') }}" class="logout-link">🚪 Logout</a>
+                </div>
+            </div>
+        </header>
+
+        <section class="page-content">
+            {% if error %}
+                <div class="flash danger">{{ error }}</div>
+            {% endif %}
+
+            <div class="page-heading">
+                <h1>Upload Dataset or Image</h1>
+                <p>Upload a CSV of sensor records, or a photo/screenshot with visible readings, and run the trained ML model in one action.</p>
+            </div>
+
+            <section class="upload-card">
+
+                <div class="upload-mode-toggle" id="uploadModeToggle">
+                    <button type="button" class="mode-btn active" id="modeCsvBtn" data-mode="csv">
+                        📄 CSV File
+                    </button>
+                    <button type="button" class="mode-btn" id="modeImageBtn" data-mode="image">
+                        🖼️ Image / Photo
+                    </button>
+                </div>
+
+                <div class="upload-icon" id="uploadIcon">📁</div>
+                <h2 id="uploadHeading">Choose CSV File</h2>
+                <p id="uploadHelpText">
+                    Required columns:
+                    <strong>rainfall, river_level, vibration, temperature, humidity</strong>.
+                    A <strong>disaster</strong> column may also be present as the original label,
+                    but it is not used as an input during prediction.
+                </p>
+
+                <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" id="uploadForm">
+                    <label class="file-input-label">
+                        <span>Choose File</span>
+                        <input id="datasetFile" type="file" name="dataset_file"
+                               accept=".csv,text/csv" required>
+                    </label>
+
+                    <p id="selectedFile" class="selected-file">No file selected</p>
+
+                    <button class="predict-btn" type="submit">
+                        📊 Upload & Predict
+                    </button>
+                </form>
+
+                <div class="upload-note" id="csvNote">
+                    <strong>CSV example:</strong> Your 6000-row <code>dataset.csv</code> can be uploaded
+                    and predicted in one run. The dashboard graph displays a readable sample of the
+                    first 50 rows while the model processes the complete file.
+                </div>
+
+                <div class="upload-warning" id="imageNote" style="display:none;">
+                    <strong>Important — how image prediction really works:</strong> The trained model
+                    only understands the five numeric sensor columns above; it does not "see" disasters
+                    in a picture. When you upload an image, this app:
+                    <ul>
+                        <li>Reads <strong>temperature</strong> and <strong>humidity</strong> directly from the
+                            image text when visible (e.g. a weather app screenshot).</li>
+                        <li><strong>Estimates rainfall</strong> from a visible "chance of precipitation %"
+                            (a rough proxy, not a real rain-gauge reading).</li>
+                        <li>Uses the <strong>training-set average</strong> for river level and vibration,
+                            since no photo can contain a physical sensor reading for those.</li>
+                    </ul>
+                    The result screen always shows exactly which values were read from the image vs.
+                    estimated vs. defaulted — treat image predictions as a convenience, not as accurate
+                    as manual entry or a CSV of real sensor data.
+                </div>
+
+                <div class="upload-warning">
+                    <strong>PDF:</strong> PDF files aren't supported yet. Convert the page to an image
+                    or a CSV table first.
+                </div>
+            </section>
+        </section>
+
+        <footer class="footer">
+            © 2026 Disaster Monitoring System. All Rights Reserved.
+        </footer>
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

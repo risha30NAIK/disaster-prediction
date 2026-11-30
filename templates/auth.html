@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Monitor - Authentication</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+
+<div class="auth-shell">
+    <div class="auth-brand">
+        <div class="brand-icon">🌍</div>
+        <div>
+            <h1>Disaster Monitor</h1>
+            <p>Environmental sensor monitoring and ML prediction</p>
+        </div>
+    </div>
+
+    <div class="auth-card">
+        <div class="auth-tabs">
+            <a class="{{ 'active' if mode == 'login' else '' }}" href="{{ url_for('login') }}">Login</a>
+            <a class="{{ 'active' if mode == 'signup' else '' }}" href="{{ url_for('signup') }}">Sign Up</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if mode == 'login' %}
+            <h2>Welcome back</h2>
+            <p class="muted">Sign in to access your disaster monitoring dashboard.</p>
+
+            <form method="POST" action="{{ url_for('login') }}" class="form-stack">
+                <label>Email
+                    <input type="email" name="email" placeholder="Enter your email" required autocomplete="email">
+                </label>
+
+                <label>Password
+                    <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                </label>
+
+                <button class="primary-btn" type="submit">Login</button>
+            </form>
+
+            <p class="auth-bottom">New user?
+                <a href="{{ url_for('signup') }}">Create an account</a>
+            </p>
+
+        {% else %}
+            <h2>Create account</h2>
+            <p class="muted">Create your profile before using the dashboard.</p>
+
+            <form method="POST" action="{{ url_for('signup') }}" class="form-stack">
+                <label>Name
+                    <input type="text" name="name" placeholder="Your full name" required autocomplete="name">
+                </label>
+
+                <label>Email
+                    <input type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+                </label>
+
+                <label>Password
+                    <input type="password" name="password" placeholder="At least 6 characters" required autocomplete="new-password">
+                </label>
+
+                <label>Confirm Password
+                    <input type="password" name="confirm_password" placeholder="Re-enter password" required autocomplete="new-password">
+                </label>
+
+                <button class="primary-btn" type="submit">Create Account</button>
+            </form>
+
+            <p class="auth-bottom">Already have an account?
+                <a href="{{ url_for('login') }}">Login</a>
+            </p>
+        {% endif %}
+    </div>
+
+    <p class="copyright">© 2026 Disaster Monitoring System. All Rights Reserved.</p>
+</div>
+
+</body>
+</html>

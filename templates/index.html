@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Monitoring Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Minimal, scoped styling for the inline "Upload Photo" option added
+           next to manual entry. Only touches these two new classes so your
+           existing style.css and layout are left untouched. Feel free to
+           move this into style.css and adjust colors to match your theme. */
+        .photo-upload-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .photo-upload-divider {
+            font-size: 0.85rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+        .photo-upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: 1px dashed #999;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            background: transparent;
+        }
+        .photo-upload-btn:hover {
+            border-color: #666;
+            background: rgba(0, 0, 0, 0.03);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-title">
+            <span>🌍</span>
+            <strong>Disaster Monitor</strong>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="nav-item active">
+                🏠 <span>Home</span>
+            </a>
+
+            <button type="button" class="nav-item settings-toggle" id="settingsToggle">
+                ⚙️ <span>Settings</span>
+                <span class="arrow" id="settingsArrow">▾</span>
+            </button>
+
+            <div id="settingsMenu" class="settings-menu">
+                <a href="{{ url_for('settings') }}">General Settings</a>
+                <a href="{{ url_for('settings') }}#display">Display Preferences</a>
+                <a href="{{ url_for('about') }}">About Us</a>
+            </div>
+        </nav>
+    </aside>
+
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Main -->
+    <main class="main-area">
+
+        <!-- Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button type="button" id="burgerBtn" class="burger-btn" aria-label="Open menu">☰</button>
+                <span class="header-globe">🌍</span>
+                <strong>Disaster Monitor</strong>
+            </div>
+
+            <div class="user-area">
+                <button type="button" id="userBtn" class="user-button">
+                    <span class="user-circle">👤</span>
+                    <span>{{ user["name"] }}</span>
+                    <span>▾</span>
+                </button>
+
+                <div id="userDropdown" class="user-dropdown">
+                    <div class="dropdown-user-info">
+                        <strong>{{ user["name"] }}</strong>
+                        <small>{{ user["email"] }}</small>
+                    </div>
+                    <a href="{{ url_for('profile') }}">👤 User Profile</a>
+                    <a href="{{ url_for('history_page') }}">📜 Prediction History</a>
+                    <a href="{{ url_for('settings') }}">⚙️ Settings</a>
+                    <a href="{{ url_for('logout') }}" class="logout-link">🚪 Logout</a>
+                </div>
+            </div>
+        </header>
+
+        <section class="page-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if model_error %}
+                <div class="flash danger">
+                    <strong>Model loading problem:</strong> {{ model_error }}
+                </div>
+            {% endif %}
+
+            {% if error %}
+                <div class="flash danger">
+                    <strong>Prediction error:</strong> {{ error }}
+                </div>
+            {% endif %}
+
+            <div class="page-heading">
+                <h1>Disaster Monitoring Dashboard</h1>
+                <p>Monitor environmental sensor values and predict disaster conditions.</p>
+            </div>
+
+            <!-- Keep the original sensor card structure -->
+            <section class="sensor-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>Sensor Readings</h2>
+                        <p>Enter the current environmental values.</p>
+                    </div>
+                    <span class="live">● LIVE</span>
+                </div>
+
+                <form method="POST" action="{{ url_for('predict') }}" id="predictionForm">
+                    <div class="sensor-grid">
+
+                        <label class="sensor-field">
+                            <span>🌧️ Rainfall (mm)</span>
+                            <input type="number" step="any" name="rainfall"
+                                   value="{{ prediction.rainfall if prediction else '' }}"
+                                   required>
+                        </label>
+
+                        <label class="sensor-field">
+                            <span>🌊 River Level (m)</span>
+                            <input type="number" step="any" name="river_level"
+                                   value="{{ prediction.river_level if prediction else '' }}"
+                                   required>
+                        </label>
+
+                        <label class="sensor-field">
+                            <span>🟧 Vibration</span>
+                            <input type="number" step="any" name="vibration"
+                                   value="{{ prediction.vibration if prediction else '' }}"
+                                   required>
+                        </label>
+
+                        <label class="sensor-field">
+                            <span>🌡️ Temperature (°C)</span>
+                            <input type="number" step="any" name="temperature"
+                                   value="{{ prediction.temperature if prediction else '' }}"
+                                   required>
+                        </label>
+
+                        <label class="sensor-field">
+                            <span>💧 Humidity (%)</span>
+                            <input type="number" step="any" name="humidity"
+                                   value="{{ prediction.humidity if prediction else '' }}"
+                                   required>
+                        </label>
+
+                    </div>
+
+                    <button class="predict-btn" type="submit">
+                        🔍 Predict Disaster
+                    </button>
+                </form>
+
+                <div class="photo-upload-row">
+                    <span class="photo-upload-divider">or</span>
+
+                    <form method="POST" action="{{ url_for('predict_image') }}"
+                          enctype="multipart/form-data" id="photoForm">
+                        <label class="file-input-label photo-upload-btn">
+                            <span>📷 Upload Photo</span>
+                            <input type="file" name="sensor_image" id="sensorImage"
+                                   accept=".png,.jpg,.jpeg,.webp,.bmp,image/png,image/jpeg,image/webp,image/bmp"
+                                   hidden
+                                   onchange="document.getElementById('photoForm').submit();">
+                        </label>
+                    </form>
+                </div>
+            </section>
+
+            {% if prediction %}
+            <!-- Result -->
+            <section class="result-card {{ 'danger-result' if prediction.status == 'Danger' else 'safe-result' }}">
+                <div>
+                    <span class="result-label">Prediction Result</span>
+                    <h2>{{ prediction.result }}</h2>
+                    <p>{{ prediction.alert }}</p>
+                </div>
+
+                <div class="result-stats">
+                    <div>
+                        <span>Status</span>
+                        <strong>{{ prediction.status }}</strong>
+                    </div>
+
+                    {% if prediction.confidence is not none %}
+                    <div>
+                        <span>Confidence</span>
+                        <strong>{{ prediction.confidence }}%</strong>
+                    </div>
+                    {% endif %}
+
+                    {% if prediction.rows_processed %}
+                    <div>
+                        <span>Rows Processed</span>
+                        <strong>{{ prediction.rows_processed }}</strong>
+                    </div>
+                    {% endif %}
+
+                    {% if prediction.disaster_count is defined %}
+                    <div>
+                        <span>Disaster Rows</span>
+                        <strong>{{ prediction.disaster_count }}</strong>
+                    </div>
+                    <div>
+                        <span>Safe Rows</span>
+                        <strong>{{ prediction.safe_count }}</strong>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- Graphs -->
+            <section class="graphs-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Sensor Readings & Prediction Graph</h2>
+                        <p>
+                            After prediction, the entered sensor values and ML result
+                            are visualized below.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="graph-grid">
+                    <div class="graph-card">
+                        <h3>Sensor Values</h3>
+                        <div class="chart-box">
+                            <canvas id="sensorChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="graph-card">
+                        <h3>Prediction / Risk</h3>
+                        <div class="chart-box">
+                            <canvas id="riskChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- Recent history -->
+            <section class="history-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Recent Prediction History</h2>
+                        <p>Only predictions made by your logged-in account are shown.</p>
+                    </div>
+                    <a href="{{ url_for('history_page') }}" class="small-btn">View All</a>
+                </div>
+
+                {% if history %}
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Result</th>
+                                    <th>Status</th>
+                                    <th>Confidence</th>
+                                    <th>Rows</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for item in history %}
+                                <tr>
+                                    <td>{{ item["created_at"] }}</td>
+                                    <td>{{ item["prediction_type"] }}</td>
+                                    <td>{{ item["result"] }}</td>
+                                    <td>
+                                        <span class="status-pill {{ 'danger-pill' if item['status'] == 'Danger' else 'safe-pill' }}">
+                                            {{ item["status"] }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if item["confidence"] is not none %}
+                                            {{ "%.2f"|format(item["confidence"]) }}%
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item["rows_processed"] }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        No predictions yet. Enter sensor values above or upload a CSV dataset.
+                    </div>
+                {% endif %}
+            </section>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 Disaster Monitoring System. All Rights Reserved.
+        </footer>
+    </main>
+</div>
+
+{% if chart_data %}
+<script>
+    window.dashboardChartData = {{ chart_data|tojson }};
+</script>
+{% else %}
+<script>
+    window.dashboardChartData = null;
+</script>
+{% endif %}
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

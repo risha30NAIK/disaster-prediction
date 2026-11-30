@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Disaster Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="simple-page">
+    <header class="top-header">
+        <div class="header-left">
+            <a href="{{ url_for('dashboard') }}" class="back-link">← Dashboard</a>
+            <strong>Settings</strong>
+        </div>
+        <div class="header-user-static">👤 {{ user["name"] }}</div>
+    </header>
+
+    <main class="simple-content">
+        <div class="page-heading">
+            <h1>Settings</h1>
+            <p>Dashboard preferences and application information.</p>
+        </div>
+
+        <section class="settings-card">
+            <h2>General Settings</h2>
+            <label class="setting-row">
+                <span>Account</span>
+                <a href="{{ url_for('profile') }}" class="small-btn">Open Profile</a>
+            </label>
+            <label class="setting-row">
+                <span>Prediction History</span>
+                <a href="{{ url_for('history_page') }}" class="small-btn">View History</a>
+            </label>
+            <label class="setting-row">
+                <span>Photo Prediction</span>
+                <span class="muted">Upload a photo directly from the dashboard</span>
+            </label>
+        </section>
+
+        <section class="settings-card" id="display">
+            <h2>Display Preferences</h2>
+            <label class="setting-row">
+                <span>Dashboard Theme</span>
+                <span class="muted">System default</span>
+            </label>
+            <label class="setting-row">
+                <span>Graph Sample</span>
+                <span class="muted">First 50 rows for readable batch charts</span>
+            </label>
+        </section>
+
+        <section class="settings-card">
+            <h2>Security</h2>
+            <p>
+                Passwords are stored using a secure password hash (Werkzeug).
+                The application never stores or displays a user's plain-text password.
+            </p>
+        </section>
+
+        <section class="settings-card">
+            <h2>About</h2>
+            <a href="{{ url_for('about') }}" class="small-btn">About Us</a>
+        </section>
+    </main>
+</div>
+</body>
+</html>

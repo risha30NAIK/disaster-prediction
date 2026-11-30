@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Disaster Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="simple-page">
+    <header class="top-header">
+        <div class="header-left">
+            <a href="{{ url_for('dashboard') }}" class="back-link">← Dashboard</a>
+            <strong>About Us</strong>
+        </div>
+        <div class="header-user-static">👤 {{ user["name"] }}</div>
+    </header>
+
+    <main class="simple-content">
+        <div class="page-heading">
+            <h1>About Disaster Monitor</h1>
+            <p>A Flask-based environmental sensor monitoring and machine-learning prediction system.</p>
+        </div>
+
+        <section class="info-card">
+            <h2>What this system does</h2>
+            <p>
+                The application accepts rainfall, river level, vibration, temperature
+                and humidity readings and sends them through the trained machine-learning
+                model to classify the condition as Safe or Disaster.
+            </p>
+        </section>
+
+        <section class="info-card">
+            <h2>Photo-based prediction</h2>
+            <p>
+                Instead of typing values in by hand, a photo of a sensor display or
+                weather screen can be uploaded directly from the dashboard. The app
+                reads whatever values it can from the image via OCR and runs the same
+                trained model, saving the result to the logged-in user's prediction
+                history.
+            </p>
+        </section>
+    </main>
+</div>
+</body>
+</html>
